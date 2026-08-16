@@ -3,6 +3,7 @@ package com.vinylflamingo.shorturl.redirectservice.redirect;
 import org.springframework.stereotype.Service;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.OffsetDateTime;
 
 @Service
 public class RedirectService {
@@ -22,6 +23,9 @@ public class RedirectService {
         if (result == null) {
             var data = repository.get(slug);
             if (data == null){
+                return null;
+            }
+            if (data.getExpiration() != null && !data.getExpiration().isAfter(OffsetDateTime.now())) {
                 return null;
             }
             cache.setValue(data);
