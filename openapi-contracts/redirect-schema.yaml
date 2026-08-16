@@ -1,0 +1,32 @@
+# the share openapi contract for a redirect
+type: object
+required:
+  - original-url
+properties:
+  id:
+    type: integer
+    description: The redirect ID
+  original-url:
+    type: string
+    format: uri
+    description: The original url to be redirected
+  redirect-slug:
+    type: string
+    maxLength: 6
+    pattern: '^[A-Za-z0-9_-]{1,6}$'
+    description: The slug to use to redirect. Custom aliases are limited to 6 characters.
+  expiration:
+    type: string
+    format: date-time
+  created:
+    type: string
+    format: date-time
+  custom-alias:
+    type: boolean
+    description: Is the slug a custom alias?
+
+
+
+
+
+  

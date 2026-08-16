@@ -1,0 +1,37 @@
+package com.vinylflamingo.shorturl.redirectservice.redirect;
+
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.BeanPropertySqlParameterSource;
+import org.springframework.stereotype.Repository;
+
+import java.util.Collections;
+
+@Repository
+public class RedirectRepository {
+    private final NamedParameterJdbcTemplate jdbcTemplate;
+
+    public RedirectRepository(NamedParameterJdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    /// Gets the redirect using the slug.
+    /// @param slug
+    /// The slug assigned to the redirect.
+    /// @return
+    /// The full row retrieved from the slug.
+    public RedirectModel get(String slug) {
+        String sql = """
+        SELECT * FROM redirects WHERE redirect_slug = :slug
+        """;
+
+        MapSqlParameterSource params = new MapSqlParameterSource("slug", slug);
+        try {
+            return jdbcTemplate.queryForObject(sql, params, new BeanPropertyRowMapper<>(RedirectModel.class));
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
+    }
+}

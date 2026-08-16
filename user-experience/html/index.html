@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>odn.li — the mead hall for links</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;600&family=Karla:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dusk: #241B29;
+    --ember: #C9793F;
+    --torch: #F2A93B;
+    --torch-bright: #FFD07A;
+    --timber: #140C09;
+    --parchment: #F5EBDC;
+    --parchment-dim: rgba(245, 235, 220, 0.66);
+    --flame-red: #D96A4A;
+    --card-bg: rgba(26, 16, 14, 0.55);
+    --field-bg: rgba(255, 240, 220, 0.06);
+    --line: rgba(245, 235, 220, 0.14);
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Karla", system-ui, sans-serif;
+    font-weight: 300;
+    color: var(--parchment);
+    background: var(--dusk);
+    overflow-x: hidden;
+  }
+
+  .scene {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+  }
+  .scene svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .flame {
+    animation: flicker 2.6s ease-in-out infinite;
+    transform-origin: 50% 100%;
+    transform-box: fill-box;
+  }
+  .flame-b { animation-duration: 3.4s; animation-delay: -1.4s; }
+  @keyframes flicker {
+    0%, 100% { transform: scaleY(1); opacity: 1; }
+    38% { transform: scaleY(0.86) scaleX(1.08); opacity: 0.9; }
+    72% { transform: scaleY(1.1) scaleX(0.95); opacity: 1; }
+  }
+
+  .page {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(16px, 4vw, 48px);
+  }
+
+  header {
+    width: 100%;
+    max-width: 1100px;
+  }
+  .wordmark {
+    font-family: "Bitter", serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: 0.05em;
+  }
+  .wordmark span { color: var(--torch); }
+
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 0 96px;
+  }
+
+  h1 {
+    font-family: "Bitter", serif;
+    font-weight: 600;
+    font-size: clamp(2.1rem, 5.6vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+    text-shadow: 0 2px 28px rgba(15, 8, 12, 0.7);
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--torch);
+  }
+  .sub {
+    color: var(--parchment-dim);
+    font-size: 1rem;
+    margin-bottom: 28px;
+    max-width: 42ch;
+  }
+
+  .card {
+    background: var(--card-bg);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: clamp(20px, 4vw, 30px);
+    box-shadow: 0 24px 60px rgba(10, 5, 8, 0.55);
+  }
+
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--parchment-dim);
+    margin-bottom: 7px;
+  }
+
+  input {
+    width: 100%;
+    font: inherit;
+    font-weight: 400;
+    color: var(--parchment);
+    background: var(--field-bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 13px 15px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input::placeholder { color: rgba(245, 235, 220, 0.32); }
+  input:focus-visible {
+    outline: none;
+    border-color: var(--torch);
+    box-shadow: 0 0 0 3px rgba(242, 169, 59, 0.22);
+  }
+  input:invalid:not(:placeholder-shown) { border-color: rgba(217, 106, 74, 0.7); }
+
+  details {
+    margin-top: 16px;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+  summary {
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--parchment-dim);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: "";
+    width: 7px; height: 7px;
+    border-right: 1.5px solid var(--parchment-dim);
+    border-bottom: 1.5px solid var(--parchment-dim);
+    transform: rotate(-45deg);
+    transition: transform 0.2s;
+  }
+  details[open] summary::before { transform: rotate(45deg); }
+  summary:focus-visible {
+    outline: 2px solid var(--torch);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  @media (max-width: 460px) { .options { grid-template-columns: 1fr; } }
+
+  .field-note {
+    font-size: 0.75rem;
+    color: rgba(245, 235, 220, 0.42);
+    margin-top: 6px;
+  }
+
+  button[type="submit"] {
+    width: 100%;
+    margin-top: 18px;
+    font-family: "Bitter", serif;
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+    color: #2A1708;
+    background: var(--torch);
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  button[type="submit"]:hover { background: var(--torch-bright); }
+  button[type="submit"]:active { transform: translateY(1px); }
+  button[type="submit"]:focus-visible {
+    outline: 2px solid var(--parchment);
+    outline-offset: 3px;
+  }
+  form.htmx-request button[type="submit"] {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .result {
+    display: none;
+    margin-top: 18px;
+    border: 1px solid rgba(242, 169, 59, 0.4);
+    background: rgba(242, 169, 59, 0.08);
+    border-radius: 10px;
+    padding: 14px 15px;
+  }
+  .result.show {
+    display: block;
+    animation: rise 0.35s ease-out;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+  .result-label {
+    font-family: "Bitter", serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--torch);
+    margin-bottom: 6px;
+  }
+  .result-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .result-row a {
+    font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, monospace;
+    font-size: 0.95rem;
+    color: var(--parchment);
+    text-decoration: none;
+    word-break: break-all;
+    flex: 1;
+  }
+  .result-row a:hover { text-decoration: underline; }
+  .copy-btn {
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--parchment);
+    background: var(--field-bg);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .copy-btn:hover { background: rgba(245, 235, 220, 0.13); }
+  .copy-btn:focus-visible { outline: 2px solid var(--torch); outline-offset: 2px; }
+
+  .error {
+    display: none;
+    margin-top: 18px;
+    border: 1px solid rgba(217, 106, 74, 0.55);
+    background: rgba(217, 106, 74, 0.12);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 0.92rem;
+  }
+  .error.show { display: block; animation: rise 0.35s ease-out; }
+
+  footer {
+    width: 100%;
+    max-width: 1100px;
+    font-size: 0.78rem;
+    color: rgba(245, 235, 220, 0.38);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flame, .flame-b { animation: none; }
+    .result.show, .error.show { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#241B29"/>
+        <stop offset="0.45" stop-color="#45283A"/>
+        <stop offset="0.78" stop-color="#7E4438"/>
+        <stop offset="1" stop-color="#C9793F"/>
+      </linearGradient>
+      <radialGradient id="emberGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#F2A93B" stop-opacity="0.5"/>
+        <stop offset="0.6" stop-color="#C9793F" stop-opacity="0.18"/>
+        <stop offset="1" stop-color="#C9793F" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="doorGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#FFD07A" stop-opacity="0.55"/>
+        <stop offset="1" stop-color="#FFD07A" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3A2430"/>
+        <stop offset="1" stop-color="#241720"/>
+      </linearGradient>
+      <linearGradient id="hillNear" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#241C16"/>
+        <stop offset="1" stop-color="#150E0C"/>
+      </linearGradient>
+    </defs>
+
+    <rect width="1440" height="900" fill="url(#sky)"/>
+
+    <g fill="#F5EBDC">
+      <circle cx="150" cy="90" r="1.4" opacity="0.5"/>
+      <circle cx="340" cy="150" r="1" opacity="0.35"/>
+      <circle cx="520" cy="80" r="1.2" opacity="0.45"/>
+      <circle cx="760" cy="130" r="1" opacity="0.3"/>
+      <circle cx="980" cy="70" r="1.5" opacity="0.5"/>
+      <circle cx="1180" cy="120" r="1" opacity="0.35"/>
+      <circle cx="1330" cy="180" r="1.2" opacity="0.4"/>
+      <circle cx="240" cy="240" r="1" opacity="0.3"/>
+    </g>
+
+    <ellipse cx="1160" cy="520" rx="440" ry="240" fill="url(#emberGlow)"/>
+
+    <path d="M 0 660 C 220 610, 460 615, 700 640 C 900 660, 1100 655, 1440 620 L 1440 900 L 0 900 Z"
+          fill="url(#hillFar)"/>
+
+    <path d="M 0 760 C 240 720, 480 726, 700 700 C 850 678, 930 608, 1010 584 C 1040 576, 1080 574, 1160 574 C 1240 574, 1280 576, 1310 582 C 1360 592, 1410 608, 1440 620 L 1440 900 L 0 900 Z"
+          fill="url(#hillNear)"/>
+
+    <g id="meadhall" transform="translate(0, 44)">
+      <path d="M 1160 305 L 1160 258 L 1214 270 L 1162 282 Z" fill="#8C3B2E"/>
+      <path d="M 1158 470 L 1158 258" stroke="#140C09" stroke-width="5" stroke-linecap="round"/>
+
+      <path d="M 998 462 C 1050 430, 1096 388, 1152 362 C 1166 356, 1180 358, 1192 366 C 1240 396, 1284 432, 1322 462 L 1322 470 L 998 470 Z" fill="#1D110C"/>
+      <path d="M 1012 452 C 1064 420, 1108 382, 1156 360 M 1308 452 C 1266 420, 1226 390, 1186 366"
+            stroke="#2E1B12" stroke-width="4" fill="none" opacity="0.8"/>
+
+      <g stroke="#140C09" stroke-width="7" stroke-linecap="round">
+        <path d="M 1136 402 L 1196 330 M 1196 402 L 1136 330"/>
+      </g>
+
+      <rect x="1006" y="462" width="308" height="76" fill="#140C09"/>
+
+      <path d="M 1140 538 L 1140 496 C 1140 484, 1148 478, 1160 478 C 1172 478, 1180 484, 1180 496 L 1180 538 Z" fill="#FFC876"/>
+      <rect x="1040" y="492" width="18" height="22" rx="2" fill="#F2A93B" opacity="0.9"/>
+      <rect x="1090" y="492" width="18" height="22" rx="2" fill="#F2A93B" opacity="0.9"/>
+      <rect x="1236" y="492" width="18" height="22" rx="2" fill="#F2A93B" opacity="0.9"/>
+
+      <ellipse cx="1160" cy="545" rx="120" ry="26" fill="url(#doorGlow)"/>
+    </g>
+
+    <path d="M 1160 900 C 1150 800, 1134 690, 1158 596" stroke="#6B4A33" stroke-width="30" fill="none" opacity="0.35" stroke-linecap="round"/>
+
+    <g id="torches">
+      <path d="M 1092 668 L 1092 610" stroke="#1A100D" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="1092" cy="596" r="22" fill="url(#doorGlow)"/>
+      <path class="flame" d="M 1092 608 C 1084 598, 1084 588, 1092 576 C 1100 588, 1100 598, 1092 608 Z" fill="#F2A93B"/>
+      <path class="flame" d="M 1092 606 C 1088 600, 1088 592, 1092 585 C 1096 592, 1096 600, 1092 606 Z" fill="#FFD07A"/>
+
+      <path d="M 1234 664 L 1234 606" stroke="#1A100D" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="1234" cy="592" r="22" fill="url(#doorGlow)"/>
+      <path class="flame flame-b" d="M 1234 604 C 1226 594, 1226 584, 1234 572 C 1242 584, 1242 594, 1234 604 Z" fill="#F2A93B"/>
+      <path class="flame flame-b" d="M 1234 602 C 1230 596, 1230 588, 1234 581 C 1238 588, 1238 596, 1234 602 Z" fill="#FFD07A"/>
+    </g>
+
+    <path d="M 1146 352 C 1136 330, 1148 316, 1136 296 C 1126 280, 1136 264, 1130 248"
+          transform="translate(0, 44)"
+          stroke="#C9B8A8" stroke-width="7" fill="none" opacity="0.2" stroke-linecap="round"/>
+
+    <path d="M 0 866 C 240 856, 480 860, 700 850 C 860 842, 950 806, 1120 812 C 1280 818, 1400 826, 1440 830 L 1440 900 L 0 900 Z" fill="#120C0E"/>
+    <g fill="#120C0E">
+      <path d="M 96 874 L 96 786 L 78 812 L 89 809 L 71 842 L 85 837 L 64 874 Z"/>
+      <path d="M 136 878 L 136 802 L 121 826 L 130 823 L 115 854 L 126 850 L 108 878 Z"/>
+      <path d="M 52 878 L 52 818 L 40 838 L 48 835 L 34 864 L 44 860 L 30 878 Z"/>
+    </g>
+  </svg>
+</div>
+
+<div class="page">
+  <header>
+    <span class="wordmark">odn<span>.li</span></span>
+  </header>
+
+  <main>
+    <h1>Raise your link <em>in the hall</em>.</h1>
+    <p class="sub">Hand over a long link. It comes back short, ready to share.</p>
+
+    <form id="shorten-form" class="card" hx-ext="json-enc" hx-swap="none">
+      <label for="original-url">Link to shorten</label>
+      <input id="original-url" name="original-url" type="url" required
+             placeholder="https://example.com/a/very/long/path"
+             autocomplete="off" spellcheck="false" autofocus>
+
+      <details>
+        <summary>Alias &amp; expiry</summary>
+        <div class="options">
+          <div>
+            <label for="redirect-slug">Custom alias</label>
+            <input id="redirect-slug" name="redirect-slug" type="text"
+                   maxlength="6" pattern="[A-Za-z0-9_-]{1,6}" placeholder="alias"
+                   autocomplete="off" spellcheck="false">
+            <p class="field-note">Up to 6 letters, numbers, - or _</p>
+          </div>
+          <div>
+            <label for="expiration">Expires</label>
+            <input id="expiration" name="expiration" type="datetime-local">
+            <p class="field-note">Must be in the future; leave empty to keep it forever</p>
+          </div>
+        </div>
+      </details>
+
+      <button type="submit">Shorten link</button>
+
+      <div class="result" id="result" aria-live="polite">
+        <p class="result-label">Your short link</p>
+        <div class="result-row">
+          <a id="short-link" href="#" target="_blank" rel="noopener"></a>
+          <button type="button" class="copy-btn" id="copy-btn">Copy</button>
+        </div>
+      </div>
+
+      <div class="error" id="error" role="alert"></div>
+    </form>
+  </main>
+
+  <footer>Short links served from <span id="footer-host"></span></footer>
+</div>
+
+<script>
+  const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const API_BASE = isLocal ? "http://localhost:3006" : "https://api." + location.hostname;
+  const LINK_BASE = isLocal ? "http://localhost:3005" : "https://" + location.hostname;
+
+  document.getElementById("shorten-form").setAttribute("hx-post", API_BASE + "/redirects");
+  document.getElementById("footer-host").textContent = new URL(LINK_BASE).host;
+
+  const expirationInput = document.getElementById("expiration");
+  const pad = (n) => String(n).padStart(2, "0");
+  const now = new Date();
+  expirationInput.min = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate())
+      + "T" + pad(now.getHours()) + ":" + pad(now.getMinutes());
+</script>
+<script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"
+        integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+"
+        crossorigin="anonymous"></script>
+<script src="https://unpkg.com/htmx-ext-json-enc@2.0.1/json-enc.js"
+        integrity="sha384-fU2gwx20YcGXySGydrPaoJC4ea0NrbR57aVtU79A0lmU41xUEo5d1Z99US+p4ox2"
+        crossorigin="anonymous"></script>
+<script>
+  htmx.config.selfRequestsOnly = false;
+
+  const form = document.getElementById("shorten-form");
+  const resultBox = document.getElementById("result");
+  const errorBox = document.getElementById("error");
+  const shortLink = document.getElementById("short-link");
+  const copyBtn = document.getElementById("copy-btn");
+
+  form.addEventListener("htmx:configRequest", (e) => {
+    const p = e.detail.parameters;
+    resultBox.classList.remove("show");
+    errorBox.classList.remove("show");
+
+    const alias = (p.get ? p.get("redirect-slug") : p["redirect-slug"]) || "";
+    const expiry = (p.get ? p.get("expiration") : p["expiration"]) || "";
+
+    if (alias.trim()) {
+      setParam(p, "custom-alias", true);
+    } else {
+      deleteParam(p, "redirect-slug");
+    }
+    if (expiry) {
+      setParam(p, "expiration", new Date(expiry).toISOString());
+    } else {
+      deleteParam(p, "expiration");
+    }
+  });
+
+  function setParam(p, key, value) {
+    if (p.set) p.set(key, value); else p[key] = value;
+  }
+  function deleteParam(p, key) {
+    if (p.delete) p.delete(key); else delete p[key];
+  }
+
+  form.addEventListener("htmx:afterRequest", (e) => {
+    const xhr = e.detail.xhr;
+    if (e.detail.successful) {
+      const created = JSON.parse(xhr.responseText);
+      const url = LINK_BASE + "/" + created["redirect-slug"];
+      shortLink.textContent = url.replace(/^https?:\/\//, "");
+      shortLink.href = url;
+      copyBtn.textContent = "Copy";
+      copyBtn.dataset.url = url;
+      resultBox.classList.add("show");
+    } else if (xhr.status === 400) {
+      showError("That alias is already taken. Try another.");
+    } else if (xhr.status === 0) {
+      showError("Couldn't reach the server. Check your connection and try again.");
+    } else {
+      showError("Something went wrong shortening that link. Try again.");
+    }
+  });
+
+  function showError(message) {
+    errorBox.textContent = message;
+    errorBox.classList.add("show");
+  }
+
+  copyBtn.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(copyBtn.dataset.url);
+    copyBtn.textContent = "Copied";
+    setTimeout(() => { copyBtn.textContent = "Copy"; }, 1600);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+openapi: 3.1.0
+info:
+  title: short-url
+  description: URL shortener service
+  version: 1.0.0
+servers:
+  - url: 'http://manage-service:86'
+    description: The service to manage redirect entries.
+components:
+  schemas:
+    RedirectSchema:
+      $ref: '../openapi-contracts/redirect-schema.yaml'
+paths:
+  /redirects:
+    post:
+      operationId: post
+      summary: Creates a new redirect.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RedirectSchema'
+      responses:
+        "201":
+          description: A new redirect
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RedirectSchema'
+        "400":
+          description: Bad request. One or more required fields is missing.
+        "5XX":
+          description: An unexpected error has occurred.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  

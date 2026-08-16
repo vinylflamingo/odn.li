@@ -1,0 +1,70 @@
+{
+	"info": {
+		"name": "short-url",
+		"description": {
+		    "content": "URL shortener service",
+		    "type": "text/markdown"
+		},
+		"version": "1.0.0",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+	        {
+	            "name": "default",
+	            "item": [
+	                        {
+    "name": "/redirects/:slug",
+                "description": "",
+                 "item": [
+                            {
+                                "name": "Gets the details of a specific redirect.",
+                                "request": {
+                                    "method": "GET",
+                                    "header": [
+                                    ],
+                                    "body": {
+                                        "mode": "raw",
+                                        "raw": "",
+                                        "options": {
+                                            "raw": {
+                                                "language": "json"
+                                            }
+                                        }
+                                    },
+                                    "url": {
+                                        "raw": "{{baseUrl}}/redirects/:slug",
+                                        "host": [
+                                            "{{baseUrl}}"
+                                        ],
+                                        "path": [
+                                            "redirects",
+                                            ":slug"
+                                        ],
+                                        "variable": [
+                                            {
+                                                "key": "slug",
+                                                "value": "",
+                                                "description": ""
+                                            }
+                                        ],
+                                        "query": [
+                                        ]
+                                    },
+                                    "description": ""
+                                }
+                            }
+                            ]
+                        }
+	                    ]
+	        }
+    ],
+    
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://redirect-service:87",
+			"type": "string"
+        }
+	]
+}
+

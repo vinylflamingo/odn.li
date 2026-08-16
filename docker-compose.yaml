@@ -1,0 +1,109 @@
+networks:
+  # nginx <-> anubis
+  edge:
+    driver: bridge
+  # anubis <-> apache; nginx has no route here, so the bot check can't be bypassed
+  backend:
+    driver: bridge
+services:
+##### FRONT END GROUP###########
+  frontdoor:
+    build: ./frontdoor
+    restart: unless-stopped
+    ports:
+      - "3005:3005"
+    networks:
+      - edge
+    depends_on:
+      - anubis
+      - api-gateway
+  anubis:
+    image: ghcr.io/techarohq/anubis:latest
+    restart: unless-stopped
+    environment:
+      - BIND=:8923
+      - TARGET=http://user-experience:80
+      - DIFFICULTY=20
+    networks:
+      - edge
+      - backend
+  user-experience:
+    build: ./user-experience
+    restart: unless-stopped
+    networks:
+      - backend
+################################
+
+##### BACK END GROUP############
+
+  api-gateway:
+    build: ./api-gateway
+    restart: unless-stopped
+    ports:
+      - "3006:3006"
+    networks:
+      - backend
+      - edge
+  postgres:
+    build: ./sql
+    environment:
+      - 'POSTGRES_DB=${DB_NAME}'
+      - 'POSTGRES_PASSWORD=${DB_PASSWORD}'
+      - 'POSTGRES_USER=${DB_USER}'
+    ports:
+      - '${DB_PORT}:5432'
+    networks: 
+      - backend
+  redis:
+    image: 'redis:latest'
+    ports:
+      - '${REDIS_PORT}:6379'
+    networks: 
+      - backend
+  manage-service:
+    build:
+      context: ./manage-service
+      additional_contexts:
+        contracts: ./openapi-contracts
+    ports:
+      - "86:86"
+    environment:
+      - SERVER_PORT=86
+      - SPRING_PROFILES_ACTIVE=prod
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - 'DB_NAME=${DB_NAME}'
+      - 'DB_USER=${DB_USER}'
+      - 'DB_PASSWORD=${DB_PASSWORD}'
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+    networks: 
+      - backend
+  redirect-service:
+    build:
+      context: ./redirect-service
+      additional_contexts:
+        contracts: ./openapi-contracts
+    ports:
+      - "87:87"
+    environment:
+      - SERVER_PORT=87
+      - SPRING_PROFILES_ACTIVE=prod
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - 'DB_NAME=${DB_NAME}'
+      - 'DB_USER=${DB_USER}'
+      - 'DB_PASSWORD=${DB_PASSWORD}'
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - postgres
+      - redis
+    restart: unless-stopped
+    networks: 
+      - backend
+################################

@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: short-url
+  description: URL shortener service
+  version: 1.0.0
+servers:
+  - url: 'http://redirect-service:87'
+    description: The service to manage redirect entries.
+components:
+  schemas:
+    RedirectSchema:
+      $ref: '../openapi-contracts/redirect-schema.yaml'
+paths:
+  /redirects/{slug}:
+    get:
+      operationId: get
+      summary: Gets the details of a specific redirect.
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "301":
+          description: moved permanently
+          headers:
+            Location:
+              description: the url to redirect to
+              schema:
+                type: string
+                format: uri
+                example: 'https://example.com'
+        "404":
+          description: The specified redirect was not found.
+        "5XX":
+          description: An unexpected error occurred
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
